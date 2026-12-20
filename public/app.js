@@ -98,6 +98,7 @@ const translations = {
     songPastePh: 'Paste an iReal Pro link, lyrics with the chords above them, or ChordPro',
     songAdd: 'Add',
     songFiles: 'Choose files…',
+    songLimit: 'Select up to 32 MiB of song files at a time.',
     songBackup: 'Download backup',
     songClose: 'Close',
     songDelete: 'Delete {title}',
@@ -223,6 +224,7 @@ const translations = {
     songPastePh: 'Incolla un link iReal Pro, un testo con gli accordi sopra le parole, o ChordPro',
     songAdd: 'Aggiungi',
     songFiles: 'Scegli file…',
+    songLimit: 'Seleziona al massimo 32 MiB di brani per volta.',
     songBackup: 'Scarica backup',
     songClose: 'Chiudi',
     songDelete: 'Elimina {title}',
@@ -2516,8 +2518,13 @@ $('songAdd').addEventListener('click', async () => {
 });
 $('songFiles').addEventListener('change', async () => {
   const sources = [];
-  for (const file of $('songFiles').files) sources.push([await file.text(), file.name]);
+  const files = Array.from($('songFiles').files);
   $('songFiles').value = '';
+  if (files.reduce((total, file) => total + file.size, 0) > 32 * 1024 * 1024) {
+    $('songsStatus').textContent = tr('songLimit');
+    return;
+  }
+  for (const file of files) sources.push([await file.text(), file.name]);
   await importSongs(sources);
 });
 $('songBackup').addEventListener('click', async () => {

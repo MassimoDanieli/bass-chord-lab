@@ -5,7 +5,7 @@
   "description": "Bass chord visualizer with a songbook and a sampled backing band",
   "scripts": {
     "test": "node tests/audio.test.cjs && node tests/songs.test.cjs",
-    "build": "npm test",
+    "build": "npm test && node scripts/release-policy.mjs",
     "dev": "npx wrangler dev",
     "check:deploy": "npm run build && npx wrangler deploy --dry-run"
   },

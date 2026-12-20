@@ -140,6 +140,17 @@ const AUTUMN_LEAVES =
   assert.equal(old.style, 'Bossa');
   assert.equal(grid(old.bars), 'C-7 F7');
   assert.equal(old.bars[0].meter, '4/4');
+  // Restore readable records even if another entry is incomplete.
+  const partial = Songs.fromBackup(JSON.stringify({songs: [
+    null, {title: 'Missing'}, {title: 'Empty', bars: [null]},
+    {title: 'Incomplete', bars: [{chords: 2}]},
+    {title: 'Studi', bpm: '88', bars: [{chords: ['F7']}, {chords: []}]},
+  ]}));
+  assert.deepEqual(partial.map((s) => s.title), ['Studi']);
+  assert.equal(partial[0].bpm, 88);
+  assert.equal(await Songs.save({...old, settings: {bpm: []}}), null);
+  assert.equal(await Songs.save({...old, title: {}}), null);
+  assert.equal((await Songs.all()).length, 2);
   // The built-in forms.
   const forms = Songs.library('it');
   assert.ok(forms.length >= 20 && forms.every((f) => f.builtin && f.bars.length >= 4 && f.bpm > 0));
