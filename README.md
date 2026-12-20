@@ -44,7 +44,13 @@ For a local HTTP preview, run `python3 -m http.server 8000` from `public/` and o
 
 ### Deployment
 
-The site is deployed as static assets on Cloudflare Workers; `wrangler.jsonc` points at `public/`. Every push to `main` is built and deployed automatically once the repository is connected in the Cloudflare dashboard (Workers & Pages → Create → Import a repository; build command `npm run build` (which only runs the tests), deploy command `npx wrangler deploy`). A manual deploy from a machine logged in with Wrangler is `npm run deploy`.
+Workers Builds runs the audio and song tests before publishing `public/` from
+`main`. Other branches use `npx wrangler preview`. Use `npm run check:deploy`
+to run the tests and check the deployment locally without publishing.
+
+The production build and deploy commands both check that `WORKERS_CI_BRANCH`
+is `main`. The Worker version message records the Git SHA and Cloudflare
+build UUID. Check that release against the production deployment before rollback.
 
 ---
 
@@ -110,4 +116,11 @@ Apri http://localhost:8000. In alternativa `npm run dev` usa Wrangler.
 
 ### Pubblicazione
 
-Il sito è pubblicato come asset statici su Cloudflare Workers: `wrangler.jsonc` punta a `public/`. Una volta collegato il repository nella dashboard di Cloudflare (Workers & Pages → Create → Import a repository; comando di build `npm run build` (esegue solo i test), comando di deploy `npx wrangler deploy`), ogni push su `main` viene pubblicato in automatico. Da una macchina autenticata con Wrangler si può anche usare `npm run deploy`.
+Workers Builds esegue i test audio e sui brani prima di pubblicare `public/`
+da `main`. Gli altri rami usano `npx wrangler preview`. Il comando locale
+`npm run check:deploy` esegue i test e simula la pubblicazione.
+
+I comandi di build e deploy di produzione verificano entrambi che
+`WORKERS_CI_BRANCH` sia `main`. Il messaggio della versione del Worker
+riporta il commit Git e l’UUID della build Cloudflare. Prima di un rollback
+confrontali con la versione in produzione.
