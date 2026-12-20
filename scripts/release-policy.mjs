@@ -81,7 +81,9 @@ else {
   for (let attempt = 1; ; attempt++) {
     try { await checkLive(); break; }
     catch (e) {
-      if (attempt >= 10) throw e;
+      // Workers Builds publishes independently of this read-only GitHub job.
+      const attempts = process.env.GITHUB_EVENT_NAME === "push" ? 33 : 10;
+      if (attempt >= attempts) throw e;
       console.warn('Waiting for deployment', attempt);
       await delay(15000);
     }
