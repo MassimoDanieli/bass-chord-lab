@@ -638,7 +638,18 @@ const Songs = (() => {
 
   /** A song's identity: title and composer, lower case. */
   const idOf = (song) => ((song.title || '') + '|' + (song.composer || '')).toLowerCase().trim();
-  const valid = (song) => song && song.title && Array.isArray(song.bars) && song.bars.length > 0;
+  const record = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+  const optionalText = (value) => value == null || typeof value === 'string';
+  const tempo = (value) => value == null || (typeof value === 'number' && Number.isFinite(value) && value >= 0);
+  function valid(song) {
+    if (!record(song) || typeof song.title !== 'string' || !song.title.trim()) return false;
+    if (![song.composer, song.style, song.key].every(optionalText) || !tempo(song.bpm)) return false;
+    if (song.settings != null && (!record(song.settings) || !tempo(song.settings.bpm) ||
+        !optionalText(song.settings.groove))) return false;
+    return Array.isArray(song.bars) && song.bars.length > 0 && song.bars.every((bar) =>
+      record(bar) && optionalText(bar.meter) && Array.isArray(bar.chords) &&
+      bar.chords.every((chord) => typeof chord === 'string'));
+  }
 
   async function save(song) {
     if (!valid(song)) return null;
@@ -666,7 +677,7 @@ const Songs = (() => {
     const list = db
       ? await done(db.transaction(STORE, 'readonly').objectStore(STORE).getAll())
       : [...memory.values()];
-    return list.sort((a, b) => a.title.localeCompare(b.title));
+    return list.filter(valid).sort((a, b) => a.title.localeCompare(b.title));
   }
   async function remove(id) {
     const db = await open();
@@ -698,12 +709,15 @@ const Songs = (() => {
     }
     const list = Array.isArray(data) ? data : data && (data.songs || data.brani);
     if (!Array.isArray(list)) return [];
+    // Check the envelope before reading optional fields. Preserve the Italian backup format.
     return list
+      .filter((song) => record(song) && Array.isArray(song.bars) && song.bars.every(record))
       .map((song) => ({
         ...song,
         style: song.style || song.stile || '',
+        bpm: typeof song.bpm === 'string' ? Number(song.bpm) : song.bpm,
         bars: (song.bars || []).map((bar) => ({
-          chords: bar.chords || bar.accordi || [],
+          chords: bar.chords ?? bar.accordi ?? [],
           meter: bar.meter || bar.metro || '',
         })),
       }))
